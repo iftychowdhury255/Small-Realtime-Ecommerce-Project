@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management | ShopEasy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f9ff 0%, #e3f2fd 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 28px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            font-size: 28px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .required::after {
+            content: " *";
+            color: #ef4444;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+
+        .input-with-icon input, .input-with-icon select {
+            padding-left: 45px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            padding: 15px;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-input {
+            padding: 12px 15px;
+            border: 1px dashed #d1d5db;
+            border-radius: 10px;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload-input:hover {
+            border-color: #3b82f6;
+            background: #f0f7ff;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .file-info i {
+            color: #3b82f6;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #4b5563;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .product-preview {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .product-preview h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-content {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .preview-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 10px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 40px;
+            overflow: hidden;
+        }
+
+        .preview-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-details {
+            flex: 1;
+        }
+
+        .preview-details h4 {
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .preview-details p {
+            color: #64748b;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .preview-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .preview-price {
+            font-weight: 700;
+            color: #3b82f6;
+            font-size: 18px;
+        }
+
+        .preview-stock {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stock-high {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .stock-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .stock-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        .footer {
+            background: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .preview-content {
+                flex-direction: column;
+            }
+            
+            .preview-image {
+                align-self: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-shopping-bag"></i>
+                <span>ShopEasy</span>
+            </div>
+            <a href="index.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1 id="form-title">Add New Product</h1>
+                <p>Fill in the details below to add a new product to your store</p>
+            </div>
+
+            <form id="productForm" enctype="multipart/form-data">
+                <input type="hidden" id="productId">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name" class="required">Product Name</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-tag"></i>
+                            <input type="text" id="name" placeholder="Enter product name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category" class="required">Category</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-layer-group"></i>
+                            <select id="category" required>
+                                <option value="">Select a category</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="clothing">Clothing & Fashion</option>
+                                <option value="home">Home & Garden</option>
+                                <option value="books">Books & Media</option>
+                                <option value="sports">Sports & Outdoors</option>
+                                <option value="beauty">Beauty & Health</option>
+                                <option value="toys">Toys & Games</option>
+                                <option value="automotive">Automotive</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="price" class="required">Price ($)</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input type="number" id="price" placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="stock" class="required">Stock Quantity</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-boxes"></i>
+                            <input type="number" id="stock" placeholder="0" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="description">Product Description</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-align-left"></i>
+                            <textarea id="description" placeholder="Describe your product..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="file">Product Image</label>
+                        <div class="file-upload">
+                            <div class="input-with-icon">
+                                <i class="fas fa-image"></i>
+                                <input type="file" id="file" class="file-upload-input" accept="image/*">
+                            </div>
+                            <div class="file-info">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Recommended: Square image, 500x500px or larger, JPG/PNG format</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="saveBtn" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Product
+                    </button>
+                    <button type="button" id="resetBtn" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i>
+                        Reset Form
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Product Preview -->
+        <div class="product-preview">
+            <h3><i class="fas fa-eye"></i> Product Preview</h3>
+            <div class="preview-content">
+                <div class="preview-image" id="previewImage">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <div class="preview-details">
+                    <h4 id="previewName">Product Name</h4>
+                    <p id="previewDescription">Product description will appear here...</p>
+                    <div class="preview-meta">
+                        <div class="preview-price" id="previewPrice">$0.00</div>
+                        <div class="preview-stock stock-high" id="previewStock">In Stock</div>
+                        <div class="preview-category" id="previewCategory">Category</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i>
+        <span>Product saved successfully!</span>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 ShopEasy | E-commerce Platform. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const url = 'http://localhost:5000/api/products';
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        $(document).ready(async function () {
+            // Set form title based on edit or add mode
+            if (id) {
+                $('#form-title').text('Edit Product');
+                try {
+                    const res = await fetch(`${url}/${id}`);
+                    if (!res.ok) throw new Error('Failed to fetch product');
+                    
+                    const product = await res.json();
+                    $("#productId").val(product._id);
+                    $("#name").val(product.name);
+                    $("#price").val(product.price);
+                    $("#stock").val(product.stock);
+                    $("#description").val(product.description);
+                    $("#category").val(product.category || '');
+                    
+                    // Update preview if there's an existing image
+                    if (product.image) {
+                        $('#previewImage').html(`<img src="/uploads/${product.image}" alt="${product.name}">`);
+                    }
+                    
+                    updatePreview();
+                } catch (error) {
+                    console.error('Error loading product:', error);
+                    showNotification('Error loading product data', true);
+                }
+            }
+
+            // Real-time preview update
+            $('#name, #price, #stock, #description, #category').on('input change', updatePreview);
+            
+            // Image preview
+            $('#file').on('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#previewImage').html(`<img src="${e.target.result}" alt="Preview">`);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Save product
+            $("#saveBtn").click(async function () {
+                // Basic validation
+                if (!$("#name").val() || !$("#price").val() || !$("#stock").val() || !$("#category").val()) {
+                    showNotification('Please fill in all required fields', true);
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append("name", $("#name").val());
+                formData.append("price", $("#price").val());
+                formData.append("stock", $("#stock").val());
+                formData.append("description", $("#description").val());
+                formData.append("category", $("#category").val());
+                
+                if ($("#file")[0].files[0]) {
+                    formData.append("file", $("#file")[0].files[0]);
+                }
+
+                try {
+                    let response;
+                    if (id) {
+                        response = await fetch(`${url}/${id}`, { 
+                            method: "PUT", 
+                            body: formData 
+                        });
+                    } else {
+                        response = await fetch(url, { 
+                            method: "POST", 
+                            body: formData 
+                        });
+                    }
+                    
+                    if (!response.ok) throw new Error('Server responded with an error');
+                    
+                    showNotification('Product saved successfully!');
+                    
+                    // Reset form if it's a new product
+                    if (!id) {
+                        setTimeout(() => {
+                            $("#productForm")[0].reset();
+                            updatePreview();
+                            $('#previewImage').html('<i class="fas fa-camera"></i>');
+                        }, 1500);
+                    }
+                } catch (err) {
+                    console.error('Error saving product:', err);
+                    showNotification('Something went wrong, please try again!', true);
+                }
+            });
+            
+            // Reset form
+            $("#resetBtn").click(function() {
+                $("#productForm")[0].reset();
+                updatePreview();
+                $('#previewImage').html('<i class="fas fa-camera"></i>');
+            });
+        });
+
+        function updatePreview() {
+            const name = $("#name").val() || "Product Name";
+            const price = $("#price").val() || "0";
+            const stock = parseInt($("#stock").val()) || 0;
+            const description = $("#description").val() || "Product description will appear here...";
+            const category = $("#category").val() || "Category";
+            
+            $("#previewName").text(name);
+            $("#previewPrice").text("$" + parseFloat(price).toFixed(2));
+            $("#previewDescription").text(description);
+            $("#previewCategory").text(category.charAt(0).toUpperCase() + category.slice(1));
+            
+            // Update stock status
+            const $stockElement = $("#previewStock");
+            $stockElement.removeClass("stock-high stock-medium stock-low");
+            
+            if (stock > 15) {
+                $stockElement.text("In Stock").addClass("stock-high");
+            } else if (stock > 5) {
+                $stockElement.text("Limited Stock").addClass("stock-medium");
+            } else if (stock > 0) {
+                $stockElement.text("Low Stock").addClass("stock-low");
+            } else {
+                $stockElement.text("Out of Stock").addClass("stock-low");
+            }
+        }
+
+        function showNotification(message, isError = false) {
+            const notification = $("#notification");
+            notification.find("span").text(message);
+            
+            if (isError) {
+                notification.addClass("error");
+                notification.find("i").removeClass("fa-check-circle").addClass("fa-exclamation-circle");
+            } else {
+                notification.removeClass("error");
+                notification.find("i").removeClass("fa-exclamation-circle").addClass("fa-check-circle");
+            }
+            
+            notification.addClass("show");
+            
+            setTimeout(() => {
+                notification.removeClass("show");
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>

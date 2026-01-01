@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopEasy - Online Shopping</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+
+<body>
+  <!-- ==== HEADER ==== -->
+  <header>
+    <div class="header-container">
+      <div class="logo-section">
+        <div class="logo">
+          <i class="fas fa-shopping-bag"></i>
+          <span>ShopEasy</span>
+        </div>
+      </div>
+      
+      <div class="search-section">
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Search products...">
+          <button id="searchBtn"><i class="fas fa-search"></i></button>
+        </div>
+      </div>
+      
+      <div class="nav-section">
+        <nav class="main-nav">
+          <a href="#" class="nav-link">Home</a>
+          <a href="#" class="nav-link">Categories</a>
+          <a href="#" class="nav-link">Deals</a>
+          <a href="#" class="nav-link">About</a>
+          <a href="#" class="nav-link">Contact</a>
+        </nav>
+        
+        <div class="nav-buttons">
+          <a href="cart.html" class="cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count">0</span>
+          </a>
+          <a href="Login.html" class="login-btn">Login</a>
+        </div>
+      </div>
+      
+      <div class="mobile-menu-btn">
+        <i class="fas fa-bars"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==== MOBILE NAVIGATION ==== -->
+  <div class="mobile-nav">
+    <div class="mobile-nav-content">
+      <div class="mobile-nav-header">
+        <span>Menu</span>
+        <div class="close-mobile-nav">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="mobile-nav-links">
+        <a href="#" class="mobile-nav-link">Home</a>
+        <a href="#" class="mobile-nav-link">Categories</a>
+        <a href="#" class="mobile-nav-link">Deals</a>
+        <a href="#" class="mobile-nav-link">About</a>
+        <a href="#" class="mobile-nav-link">Contact</a>
+        <a href="cart.html" class="mobile-nav-link">Cart</a>
+        <a href="Login.html" class="mobile-nav-link">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==== MAIN CONTENT ==== -->
+  <main class="main-content">
+    <!-- ==== STATISTICS ==== -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-box"></i>
+        </div>
+        <div class="stat-info">
+          <h2 id="totalProducts">0</h2>
+          <p>Total Products</p>
+        </div>
+      </div>
+      
+      <div class="greeting-card">
+        <div class="greeting-icon">
+          <i class="fas fa-gift"></i>
+        </div>
+        <div class="greeting-content">
+          <h3>Welcome to ShopEasy!</h3>
+          <p>Discover amazing products and exclusive deals</p>
+          <div class="greeting-features">
+            <p><i class="fas fa-shipping-fast"></i> Free shipping on orders above $5000!</p>
+            <p><i class="fas fa-clock"></i> New arrivals updated daily</p>
+            <p><i class="fas fa-tag"></i> Limited-time discounts available</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== FILTERS AND SORTING ==== -->
+    <div class="filters-section">
+      <div class="filter-options">
+        <div class="filter-group">
+          <label for="categoryFilter">Category:</label>
+          <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing</option>
+            <option value="home">Home & Garden</option>
+            <option value="books">Books</option>
+            <option value="sports">Sports</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="priceFilter">Price Range:</label>
+          <select id="priceFilter">
+            <option value="all">All Prices</option>
+            <option value="0-50">$0 - $50</option>
+            <option value="50-100">$50 - $100</option>
+            <option value="100-500">$100 - $500</option>
+            <option value="500+">$500+</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="sortBy">Sort By:</label>
+          <select id="sortBy">
+            <option value="name">Name (A-Z)</option>
+            <option value="name-desc">Name (Z-A)</option>
+            <option value="price">Price (Low to High)</option>
+            <option value="price-desc">Price (High to Low)</option>
+            <option value="stock">Stock (High to Low)</option>
+          </select>
+        </div>
+        
+        <button id="resetFilters" class="reset-btn">Reset Filters</button>
+      </div>
+      
+      <div class="results-info">
+        <p id="resultsCount">Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> products</p>
+      </div>
+    </div>
+
+    <!-- ==== PRODUCT GRID ==== -->
+    <div class="container">
+      <div id="productGrid" class="product-grid"></div>
+      
+      <div id="noProductsMessage" class="no-products">
+        <i class="fas fa-search"></i>
+        <h3>No products found</h3>
+        <p>Try adjusting your search or filter criteria</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==== IMAGE VIEW MODAL ==== -->
+  <div id="imageModal" class="image-modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <img id="modalImage" src="" alt="Product Preview">
+    </div>
+  </div>
+
+  <!-- ==== FOOTER ==== -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <i class="fas fa-shopping-bag"></i>
+          <span>ShopEasy</span>
+        </div>
+        <p>Your one-stop destination for all your shopping needs. Quality products, amazing prices, and exceptional service.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Shop</a></li>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">FAQ</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Customer Service</h3>
+        <ul>
+          <li><a href="#">Shipping Policy</a></li>
+          <li><a href="#">Return Policy</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms & Conditions</a></li>
+          <li><a href="#">Support Center</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Contact Info</h3>
+        <ul class="contact-info">
+          <li><i class="fas fa-map-marker-alt"></i> 123 Commerce Street, City, Country</li>
+          <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+          <li><i class="fas fa-envelope"></i> support@shopeasy.com</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2025 Ifty | ASP.NET Developer. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const socket = io('http://localhost:5000');
+    const url = 'http://localhost:5000/api/products';
+    let arrayList = [];
+    let filteredList = [];
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // Initialize the page
+    function init() {
+      updateCartCount();
+      load();
+      setupEventListeners();
+    }
+
+    function setupEventListeners() {
+      // Search functionality
+      $('#searchInput').on('input', filterProducts);
+      $('#searchBtn').on('click', filterProducts);
+      
+      // Filter functionality
+      $('#categoryFilter, #priceFilter, #sortBy').on('change', filterProducts);
+      
+      // Reset filters
+      $('#resetFilters').on('click', resetFilters);
+      
+      // Mobile menu
+      $('.mobile-menu-btn').on('click', openMobileNav);
+      $('.close-mobile-nav').on('click', closeMobileNav);
+    }
+
+    function updateCartCount() {
+      const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+      $('.cart-count').text(totalItems);
+    }
+
+    function addToCart(id, name, price, stock) {
+      let existing = cart.find(p => p._id === id);
+      if (existing) {
+        if (existing.quantity < stock) existing.quantity += 1;
+      } else {
+        cart.push({ _id: id, name, price, quantity: 1, stock });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      updateCartCount();
+      
+      // Show notification
+      showNotification(`${name} added to cart!`);
+    }
+
+    function showNotification(message) {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = 'notification';
+      notification.innerHTML = `
+        <div class="notification-content">
+          <i class="fas fa-check-circle"></i>
+          <span>${message}</span>
+        </div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      // Show notification
+      setTimeout(() => {
+        notification.classList.add('show');
+      }, 10);
+      
+      // Hide and remove after 3 seconds
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+
+    async function load() {
+      try {
+        const res = await fetch(url);
+        arrayList = await res.json();
+        filteredList = [...arrayList];
+        renderProducts();
+        updateStats();
+      } catch (error) {
+        console.error('Error loading products:', error);
+      }
+    }
+
+    function filterProducts() {
+      const searchTerm = $('#searchInput').val().toLowerCase();
+      const category = $('#categoryFilter').val();
+      const priceRange = $('#priceFilter').val();
+      const sortBy = $('#sortBy').val();
+      
+      // Filter by search term
+      let filtered = arrayList.filter(product => 
+        product.name.toLowerCase().includes(searchTerm) || 
+        product.description.toLowerCase().includes(searchTerm)
+      );
+      
+      // Filter by category
+      if (category !== 'all') {
+        filtered = filtered.filter(product => 
+          product.category && product.category.toLowerCase() === category
+        );
+      }
+      
+      // Filter by price range
+      if (priceRange !== 'all') {
+        if (priceRange === '0-50') {
+          filtered = filtered.filter(product => product.price <= 50);
+        } else if (priceRange === '50-100') {
+          filtered = filtered.filter(product => product.price > 50 && product.price <= 100);
+        } else if (priceRange === '100-500') {
+          filtered = filtered.filter(product => product.price > 100 && product.price <= 500);
+        } else if (priceRange === '500+') {
+          filtered = filtered.filter(product => product.price > 500);
+        }
+      }
+      
+      // Sort products
+      filtered.sort((a, b) => {
+        switch(sortBy) {
+          case 'name':
+            return a.name.localeCompare(b.name);
+          case 'name-desc':
+            return b.name.localeCompare(a.name);
+          case 'price':
+            return a.price - b.price;
+          case 'price-desc':
+            return b.price - a.price;
+          case 'stock':
+            return b.stock - a.stock;
+          default:
+            return 0;
+        }
+      });
+      
+      filteredList = filtered;
+      renderProducts();
+      updateResultsCount();
+    }
+
+    function resetFilters() {
+      $('#searchInput').val('');
+      $('#categoryFilter').val('all');
+      $('#priceFilter').val('all');
+      $('#sortBy').val('name');
+      filteredList = [...arrayList];
+      renderProducts();
+      updateResultsCount();
+    }
+
+    function updateResultsCount() {
+      $('#showingCount').text(filteredList.length);
+      $('#totalCount').text(arrayList.length);
+      
+      // Show/hide no products message
+      if (filteredList.length === 0) {
+        $('#noProductsMessage').show();
+      } else {
+        $('#noProductsMessage').hide();
+      }
+    }
+
+    function getStockClass(stock) {
+      if (stock <= 5) return "red";
+      if (stock <= 15) return "orange";
+      return "green";
+    }
+
+    function updateStats() {
+      $("#totalProducts").text(arrayList.length);
+    }
+
+    function renderProducts() {
+      $("#productGrid").empty();
+      
+      filteredList.forEach(v => {
+        const stockClass = getStockClass(v.stock);
+        const stockText = stockClass === "red" ? "Low Stock" : 
+                         stockClass === "orange" ? "Limited Stock" : "In Stock";
+        
+        $("#productGrid").append(`
+        <div class="product-card">
+          <div class="product-image">
+            <img src="/uploads/${v.image}" alt="${v.name}" onclick="openModal('/uploads/${v.image}')">
+            <div class="product-badge ${stockClass}">${stockText}</div>
+          </div>
+          <div class="product-info">
+            <h3 class="product-name">${v.name}</h3>
+            <p class="product-description">${v.description}</p>
+            <div class="product-details">
+              <div class="price">$${v.price}</div>
+              <div class="stock ${stockClass}">${v.stock} left</div>
+            </div>
+            <div class="product-actions">
+              <a class="buy-now-btn" href="Order.html?id=${v._id}">Buy Now</a>
+              <button class="add-cart-btn" onclick="addToCart('${v._id}', '${v.name}', ${v.price}, ${v.stock})">
+                <i class="fas fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>`);
+      });
+      
+      updateResultsCount();
+    }
+
+    // ==== IMAGE MODAL FUNCTIONS ====
+    function openModal(src) {
+      document.getElementById('modalImage').src = src;
+      document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('imageModal').style.display = 'none';
+    }
+
+    // ==== MOBILE NAVIGATION ====
+    function openMobileNav() {
+      $('.mobile-nav').addClass('active');
+    }
+
+    function closeMobileNav() {
+      $('.mobile-nav').removeClass('active');
+    }
+
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById('imageModal');
+      if (e.target === modal) closeModal();
+    });
+
+    // Initialize when page loads
+    $(document).ready(function() {
+      init();
+    });
+
+    socket.on('productupdate', () => load());
+  </script>
+</body>
+
+</html>
